@@ -31,7 +31,8 @@ export const LEGEND = Object.freeze([
   { kind: 'shake', gesture: 'SACUDIR_ABAJO', icon: 'bi-chevron-double-down', name: 'Sacudida hacia abajo', how: 'pulso de 0.5 s' },
   { kind: 'touch', gesture: 'ENCENDER', icon: 'bi-power', name: 'Botón «Encender»', how: 'un toque' },
   { kind: 'touch', gesture: 'LUCES', icon: 'bi-lightbulb', name: 'Botón «Luces»', how: 'un toque' },
-  { kind: 'touch', gesture: 'BOCINA', icon: 'bi-megaphone', name: 'Botón «Bocina»', how: 'un toque' }
+  { kind: 'touch', gesture: 'BOCINA', icon: 'bi-megaphone', name: 'Botón «Bocina»', how: 'un toque' },
+  { kind: 'touch', gesture: 'DEMO', icon: 'bi-play-circle', name: 'Botón «Demo»', how: 'un toque' }
 ]);
 const KIND_TXT = { tilt: 'Inclinación', rot: 'Rotación', shake: 'Sacudida', touch: 'Táctil' };
 

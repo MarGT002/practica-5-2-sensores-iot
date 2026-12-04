@@ -102,7 +102,7 @@ export const CONFIG = Object.freeze({
   }),
   // Botones táctiles para los mecanismos restantes del catálogo (la cabina ya se gira con alpha)
   TOUCH_HOLD: Object.freeze([]),
-  TOUCH_TOGGLE: Object.freeze(['ENCENDER', 'LUCES', 'BOCINA']),
+  TOUCH_TOGGLE: Object.freeze(['ENCENDER', 'LUCES', 'BOCINA', 'DEMO']),
   STOP_COMMAND: 'DETENER'
 });
 

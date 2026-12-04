@@ -212,7 +212,7 @@ dd[data-s="sim"] { color: var(--accent); }
 .toolbar-row .btn-stop { flex: 0 0 auto; width: auto; min-width: 200px; height: auto; min-height: 48px; padding: 0 22px; }
 .action-row { display: grid; gap: 8px; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1.7fr); align-items: stretch; }
 .action-row .btn-stop, .action-row .btn-hold { height: auto; min-height: 52px; }
-.action-row .aux-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.action-row .aux-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .action-row .btn-aux { min-height: 52px; }
 
 /* Lecturas en una fila */
@@ -318,4 +318,11 @@ dd[data-s="sim"] { color: var(--accent); }
   .readouts { display: none; }
   .app-grid { grid-template-rows: minmax(0, 1fr) minmax(170px, 33%); }
   .log li { grid-template-columns: 70px minmax(0, 1fr); }
+}
+@media (max-width: 699.98px) {
+  .action-row .btn-aux { gap: 4px; padding: 0 3px; font-size: .7rem; letter-spacing: .03em; }
+  .action-row .btn-aux .bi { font-size: .95rem; }
+}
+@media (max-width: 399.98px) {
+  .action-row .btn-aux { flex-direction: column; gap: 1px; min-height: 42px; font-size: .64rem; }
 }

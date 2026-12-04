@@ -71,6 +71,7 @@ practica-5-2-sensores-iot/
 | Sacudida hacia abajo | aceleración vertical | `BAJAR_BRAZO` (baja el brazo/garra) | 6 |
 | Posición neutral, conflicto, datos inválidos | — | `DETENER` | 9 |
 | Botones «Encender», «Luces», «Bocina» (un toque) | táctil | `ENCENDER`, `LUCES`, `BOCINA` | 10, 11, 12 |
+| Botón «Demo» (un toque) | táctil | `DEMO` (demostración del carrito) | 13 |
 
 **Giro de orugas vs. giro de cabina:** el carrito tiene dos giros. `GIRAR_IZQUIERDA`/`GIRAR_DERECHA` (códigos 3 y 4) giran el carrito con las orugas; los códigos 7 y 8 giran solo la cabina. En el catálogo esos dos se llaman `ABRIR_PALA` y `CERRAR_PALA`, pero el firmware del ESP8266 los conecta a las teclas Q y E del control remoto («Rotación a la izquierda/derecha»). No se inventan códigos: la rotación del teléfono (alpha) usa esos dos. No se promete que el ángulo de la cabina coincida con el del teléfono: es un movimiento mientras dura la rotación.
 
