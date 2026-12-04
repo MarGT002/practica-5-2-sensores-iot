@@ -5,6 +5,7 @@ Aplicación web independiente que lee la **orientación** (`DeviceOrientationEve
 **Desarrollado por:** Mario García Terrazas · Instituto Tecnológico de Pachuca
 
 - **Aplicación (GitHub Pages):** https://margt002.github.io/practica-5-2-sensores-iot/
+- **También en el sitio propio:** https://appt1.deguel.site/sensores/ (se publica con `deploy/publicar-sitio.sh` del repositorio de CONTROL)
 - **API:** https://appt1.deguel.site (Swagger en `/docs`)
 
 > La práctica no conecta el vehículo físico: si el ESP8266 de la unidad elegida está en línea, la aplicación no permite habilitar el envío real (`ALLOW_HARDWARE: false`).
@@ -66,8 +67,8 @@ practica-5-2-sensores-iot/
 | Inclinar a la derecha | gamma relativo | `GIRAR_DERECHA` (orugas) | 4 |
 | Rotar a la izquierda | alpha relativo | `ABRIR_PALA` → rotación de cabina a la izquierda | 7 |
 | Rotar a la derecha | alpha relativo | `CERRAR_PALA` → rotación de cabina a la derecha | 8 |
-| Sacudida hacia arriba | aceleración vertical | `SUBIR_BRAZO` (sube la pala) | 5 |
-| Sacudida hacia abajo | aceleración vertical | `BAJAR_BRAZO` (baja la pala) | 6 |
+| Sacudida hacia arriba | aceleración vertical | `SUBIR_BRAZO` (sube el brazo/garra) | 5 |
+| Sacudida hacia abajo | aceleración vertical | `BAJAR_BRAZO` (baja el brazo/garra) | 6 |
 | Posición neutral, conflicto, datos inválidos | — | `DETENER` | 9 |
 | Botones «Encender», «Luces», «Bocina» (un toque) | táctil | `ENCENDER`, `LUCES`, `BOCINA` | 10, 11, 12 |
 

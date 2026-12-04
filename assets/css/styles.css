@@ -300,3 +300,10 @@ kbd { padding: 0 5px; border-radius: 5px; border: 1px solid var(--line-2); backg
 .field { min-width: 0; }
 .field select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 html, body { overflow-x: hidden; }
+
+/* ---------- Navegación entre aplicaciones del proyecto ---------- */
+.site-nav { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); }
+.site-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; color: var(--muted); text-decoration: none; font: 600 .82rem var(--font-body); }
+.site-nav a:hover { color: var(--text); background: var(--panel); }
+.site-nav a[aria-current="page"] { background: var(--grad); color: #fff; }
+@media (max-width: 640px) { .site-nav { width: 100%; } .site-nav a { flex: 1; justify-content: center; } }

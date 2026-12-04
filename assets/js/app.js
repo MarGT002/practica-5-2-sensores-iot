@@ -629,7 +629,7 @@ function bindUi() {
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) hold.addEventListener(ev, () => setHold(false));
   hold.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Botones táctiles: mantener (pala) y tocar (encender, luces, bocina)
+  // Botones táctiles: mantener (TOUCH_HOLD, vacío por ahora) y tocar (encender, luces, bocina)
   document.querySelectorAll('.btn-touch[data-hold]').forEach((b) => {
     const name = b.dataset.hold;
     const down = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.setAttribute('aria-pressed', 'true'); controller.touchHold(name, true); };

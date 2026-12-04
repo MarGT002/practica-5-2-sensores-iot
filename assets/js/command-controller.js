@@ -147,7 +147,7 @@ export class CommandController {
   }
 
   // ---------------------------------------------------------------- táctil
-  /** Botón mantenido (ABRIR_PALA / CERRAR_PALA): presionar envía, soltar -> DETENER. */
+  /** Botón mantenido (CONFIG.TOUCH_HOLD): presionar envía, soltar -> DETENER. */
   touchHold(name, pressed) {
     if (this.#state === STATES.DESARMADO || this.#state === STATES.ERROR) return;
     const cmd = this.commandFor(name);
