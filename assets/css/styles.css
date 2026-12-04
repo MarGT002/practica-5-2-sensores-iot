@@ -257,3 +257,65 @@ dd[data-s="sim"] { color: var(--accent); }
   .unit-panel .unit-strip { display: none; }      /* en el teléfono basta el selector; la consola gana espacio */
   .app-grid { grid-template-rows: minmax(0, 1fr) minmax(170px, 28%); }
 }
+
+/* =========================================================
+   Teléfono real (barra del navegador incluida): se gana altura
+   para el dibujo del teléfono y la consola, sin desplazamiento
+   ========================================================= */
+@media (max-width: 699.98px) {
+  .app-main { padding: 8px; }
+  .app-grid { gap: 6px; grid-template-rows: minmax(0, 1fr) minmax(150px, 27%); }
+  .stage-col { gap: 6px; }
+  .side-col { gap: 6px; }
+
+  /* Dibujo: teléfono, brújula y nivel en una sola fila, ajustados a la altura disponible */
+  .viz { padding: 8px 10px; }
+  .viz .panel-head { margin-bottom: 2px; }
+  .viz .panel-title { font-size: .95rem; }
+  .mode-badge { font-size: .66rem; padding: 1px 8px; }
+  .viz-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  .gauges { display: contents; }
+  .phone { height: clamp(70px, calc(100cqh - 34px), 240px); border-radius: 16px; }
+  .phone-gesture { font-size: .7rem; }
+  .gauge svg { width: clamp(50px, min(30cqw, calc(100cqh - 30px)), 130px); }
+  .phone-wrap figcaption, .gauge figcaption { font-size: .66rem; }
+
+  /* Herramientas y modo en una sola fila */
+  .toolbar-row { flex-wrap: nowrap; gap: 6px; }
+  .tb-group { flex: 0 0 auto; gap: 6px; }
+  .tb-group .btn-tool { flex: 0 0 46px; padding: 0; min-height: 42px; }
+  .tb-group .btn-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tb-group .btn-tool .bi { font-size: 1.25rem; }
+  .toolbar-row .mode-bar { flex: 1 1 auto; order: 0; min-width: 0; }
+  .toolbar-row .source-btn { min-height: 36px; font-size: .74rem; gap: 4px; padding: 0 4px; }
+
+  /* Mantener / Detener y funciones más bajos */
+  .action-row { gap: 6px; }
+  .action-row .btn-stop, .action-row .btn-hold { min-height: 44px; }
+  .action-row .btn-aux { min-height: 38px; flex-direction: row; gap: 6px; padding: 0 6px; font-size: .76rem; }
+  .action-row .btn-aux .bi { font-size: 1rem; }
+
+  /* Lecturas en una línea */
+  .readouts div { padding: 4px 8px; display: flex; align-items: baseline; gap: 6px; }
+  .readouts dt { font-size: .58rem; flex: none; }
+  .readouts dt .bi { display: none; }
+  .readouts dd { font-size: .8rem; min-width: 0; }
+
+  /* Carrito compacto y consola más alta */
+  .unit-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+  .unit-panel .unit-switch { padding: 3px 4px; }
+  .unit-panel .unit-switch label { display: none; }
+  .unit-panel .unit-switch select { min-height: 34px; font-size: .82rem; }
+  .side { padding: 6px 8px; }
+  .side .tabs [role="tab"] { min-height: 28px; }
+  .log { font-size: .68rem; padding: 4px 6px; }
+  .log li { grid-template-columns: 62px minmax(0, 1fr); gap: 4px; }
+  .log-clear { display: none; }
+  .app-footer { padding-block: 4px; font-size: .68rem; }
+}
+@media (max-width: 699.98px) {
+  /* El dibujo ya muestra el gesto y la consola registra cada comando: la fila de lecturas cede su espacio a la consola */
+  .readouts { display: none; }
+  .app-grid { grid-template-rows: minmax(0, 1fr) minmax(170px, 33%); }
+  .log li { grid-template-columns: 70px minmax(0, 1fr); }
+}
