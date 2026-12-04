@@ -1,0 +1,144 @@
+# Práctica 5.2 · Sensores del teléfono para IoT
+
+Aplicación web independiente que lee la **orientación** (`DeviceOrientationEvent`: alpha, beta, gamma) y el **movimiento** (`DeviceMotionEvent`: aceleración X/Y/Z) del teléfono, los interpreta como gestos y los convierte en comandos del catálogo real de la excavadora IoT. Los comandos viajan por las mismas APIs de FastAPI en AWS EC2 (con Amazon RDS) y su confirmación se observa por WSS.
+
+**Desarrollado por:** Mario García Terrazas · Instituto Tecnológico de Pachuca
+
+- **Aplicación (GitHub Pages):** https://margt002.github.io/practica-5-2-sensores-iot/
+- **API:** https://appt1.deguel.site (Swagger en `/docs`)
+
+> La práctica no conecta el vehículo físico: si el ESP8266 de la unidad elegida está en línea, la aplicación no permite habilitar el envío real (`ALLOW_HARDWARE: false`).
+
+## Arquitectura
+
+```
+Teléfono (giroscopio + acelerómetro)
+  └─ sensor-manager.js ── permisos, listeners, reloj monotónico, suavizado, aceleración lineal
+       ├─ orientation-engine.js (puro) ── beta/gamma/alpha relativos → INCLINAR_* / ROTAR_* / NEUTRO / CONFLICTO / INVALIDO
+       └─ shake-engine.js (puro) ──────── aceleración vertical del mundo → máquina de estados → SACUDIR_ARRIBA / SACUDIR_ABAJO
+            └─ command-controller.js (sin DOM ni red) ── estabilidad, arbitraje, hombre muerto, pulsos, DETENER
+                 └─ command-adapter.js ── nombre del catálogo → id_comando
+                      └─ api-client.js ── POST /vehiculos/{id}/movimientos (HTTPS)
+AWS EC2 / FastAPI ↔ RDS MySQL
+  └─ ws-client.js ── WSS /ws/vehiculos/{id} → evento «movimiento» (se empareja con la respuesta HTTP)
+ui.js / app.js ── solo interfaz y orquestación
+```
+
+```
+practica-5-2-sensores-iot/
+├── index.html
+├── assets/
+│   ├── css/styles.css
+│   ├── img/favicon.svg
+│   └── js/
+│       ├── config.js              configuración central (umbrales, mapa de gestos, rutas)
+│       ├── sensor-manager.js      lectura de sensores y simulador de escritorio
+│       ├── orientation-engine.js  motor de orientación (puro)
+│       ├── shake-engine.js        motor de sacudidas (puro)
+│       ├── command-controller.js  controlador de comandos (sin DOM ni red)
+│       ├── command-adapter.js     adaptador REST del controlador
+│       ├── api-client.js          cliente REST (Fetch + async/await, timeout, errores)
+│       ├── ws-client.js           cliente WSS con reconexión limitada
+│       ├── ui.js                  utilidades de interfaz (textContent, nunca innerHTML)
+│       └── app.js                 orquestación
+├── tests/                         pruebas unitarias con muestras sintéticas (node --test)
+└── package.json
+```
+
+## Contratos usados (sin rutas nuevas)
+
+| Uso | Método y ruta |
+| --- | --- |
+| Salud de la API / RDS | `GET /health`, `GET /health/db` (si no existe: «Sin verificar») |
+| Sesión | `POST /auth/login`, `POST /auth/logout` |
+| Unidades | `GET /admin/unidades` (Admin) · `GET /mis-vehiculos` (Usuario) |
+| Detalle y catálogo | `GET /vehiculos/{id}` · `GET /vehiculos/{id}/comandos` |
+| Comando | `POST /vehiculos/{id}/movimientos` con `{"id_comando", "origen": "WEB_SENSORES"}` → `201` |
+| Eventos | `WSS /ws/vehiculos/{id}?token=…` (tipos `estado`, `movimiento`, `dispositivo`, …) |
+
+## Gestos, comandos y umbrales
+
+| Gesto | Eje | Comando del catálogo | Código |
+| --- | --- | --- | --- |
+| Inclinar hacia adelante | beta relativo | `AVANZAR` | 1 |
+| Inclinar hacia atrás | beta relativo | `RETROCEDER` | 2 |
+| Inclinar a la izquierda | gamma relativo | `GIRAR_IZQUIERDA` (orugas) | 3 |
+| Inclinar a la derecha | gamma relativo | `GIRAR_DERECHA` (orugas) | 4 |
+| Sacudida hacia arriba | aceleración vertical | `SUBIR_BRAZO` (sube la pala) | 5 |
+| Sacudida hacia abajo | aceleración vertical | `BAJAR_BRAZO` (baja la pala) | 6 |
+| Botón «Abrir pala» (mantener) | táctil | `ABRIR_PALA` | 7 |
+| Botón «Cerrar pala» (mantener) | táctil | `CERRAR_PALA` | 8 |
+| Posición neutral, conflicto, datos inválidos | — | `DETENER` | 9 |
+| Botones «Encender», «Luces», «Bocina» (un toque) | táctil | `ENCENDER`, `LUCES`, `BOCINA` | 10, 11, 12 |
+| Rotar sobre el eje vertical | alpha relativo | **no existe en el catálogo** | — |
+
+**Giro de cabina (bloqueo documentado):** el catálogo real de la unidad no tiene un comando para girar la cabina. Conforme a la regla 1.5 no se inventa un código ni se modifica el backend: el gesto de rotación (alpha) está implementado y probado en el motor, pero queda deshabilitado; la leyenda lo marca como «no existe en el catálogo». Si en el futuro se agregan `GIRAR_CABINA_IZQUIERDA` y `GIRAR_CABINA_DERECHA` al catálogo, se habilita solo, sin cambiar código.
+
+| Parámetro (`config.js`) | Valor |
+| --- | --- |
+| Zona muerta orugas / entrada (histéresis) | 10° / 14° |
+| Zona muerta cabina / entrada | 15° / 20° |
+| Dominancia entre ejes (si no, conflicto → DETENER) | 1.4 |
+| Estabilidad antes de enviar | 250 ms |
+| Umbral de sacudida | 5 m/s² |
+| Frenado contrario | ≥ 60 % del umbral, entre 100 y 300 ms |
+| Bloqueo después de una sacudida | 800 ms |
+| Pulso simulado | 500 ms (comando y luego DETENER) |
+| Lecturas viejas | sin orientación en 400 ms → DETENER |
+| Vigilancia | sin muestras en 500 ms con movimiento activo → DETENER |
+
+### Cómo se calcula
+
+- **Orientación relativa:** al calibrar se promedian 1.5 s de lecturas quietas (alpha con media circular). `pitch = −(beta − beta0)`, `roll = gamma − gamma0`, `yaw = diferencia circular de alpha` en −180…180 (el cruce 359° → 0° no produce saltos). Con |beta| > 80° los ejes son inestables y la lectura se toma como inválida.
+- **Sacudida:** el vector «arriba» del mundo en ejes del teléfono es `(−cosβ·sinγ, sinβ, cosβ·cosγ)`; la aceleración vertical es la proyección de la aceleración lineal sobre ese vector. Si el navegador no da `acceleration`, se estima la gravedad con un filtro paso-bajo de `accelerationIncludingGravity` y solo se usa si |g| ≈ 9.81 ± 1.5 m/s².
+- **Máquina de estados de sacudida:** la primera fase (|a| ≥ 5 m/s²) fija la dirección; su frenado con signo contrario dentro de la ventana confirma **una** orden; después hay un bloqueo de 800 ms, así el frenado y el rebote no cuentan como otra orden. Un frenado antes de 100 ms se descarta como vibración.
+
+## Seguridad del control
+
+- Inicia **desarmado**. Al activar los sensores pasa a **modo local** (simula y no llama a la API).
+- **Envío real** solo con sesión, unidad, catálogo, API y WSS en línea, calibración hecha, pantalla vertical, ESP desconectado y sin el simulador.
+- **Habilitación mantenida:** en envío real solo hay movimiento mientras se mantiene presionado «Mantener para mover» (o la tecla <kbd>M</kbd>); al soltar se envía DETENER.
+- Un solo movimiento activo; cambio de dirección = DETENER y luego la nueva orden. Tras cualquier DETENER de seguridad hay que volver a la posición neutral.
+- **DETENER** (botón, Espacio o Escape) siempre tiene prioridad y deshabilita el envío. Página oculta, pantalla horizontal, fallo de red/HTTP/WSS o sesión expirada también detienen y desarman.
+- Aceptado por HTTP no significa movimiento físico; las respuestas tardías tras un DETENER se ignoran.
+- Las lecturas de los sensores no se transmiten: solo se envían comandos. El token vive en `sessionStorage`; no hay claves de AWS/RDS en el código. Los textos remotos se pintan con `textContent`.
+- CSP declarada en `index.html` (GitHub Pages no permite cabeceras propias). El backend ya autoriza el origen `https://margt002.github.io` en CORS; CORS no sustituye la autenticación.
+
+## Uso
+
+1. Abre la URL de GitHub Pages en el teléfono (HTTPS es obligatorio para los sensores).
+2. Inicia sesión con la cuenta de CONTROL y elige una unidad sin el ESP conectado.
+3. Pulsa **Activar sensores** (en iOS acepta el permiso de movimiento y orientación).
+4. Sostén el teléfono en vertical en tu posición cómoda y pulsa **Calibrar**.
+5. En **modo local** prueba los gestos: la consola muestra cada comando como «SIMULADO».
+6. Pulsa **Envío real**, vuelve a neutral y mantén presionado **Mantener para mover** mientras haces el gesto.
+
+En una computadora sin sensores se puede abrir el panel **Simulador de escritorio** (solo local; nunca permite envío real).
+
+## Compatibilidad
+
+| Plataforma | Notas |
+| --- | --- |
+| Android · Chrome | No pide permiso; requiere HTTPS. Entrega `acceleration` (sin gravedad). |
+| iOS 13+ · Safari | Pide permiso con `requestPermission()` dentro del toque en «Activar sensores». Si se negó: Ajustes › Safari › Movimiento y orientación. |
+| Escritorio | Normalmente no hay sensores (lecturas `null`): usar el simulador. |
+
+En cualquier plataforma, los signos de los ejes pueden cambiar según el navegador; si un gesto sale invertido se corrige con `INVERT_PITCH`, `INVERT_ROLL` o `INVERT_YAW` en `config.js`.
+
+## Pruebas
+
+```bash
+npm test      # Node 22+: 27 pruebas de los motores y el controlador
+```
+
+Cubren: neutral, límites e histéresis, ruido alrededor del umbral, cruce de alpha 359°/0°, conflicto entre ejes, pantalla horizontal, valores `null`, beta extremo, calibración; vector vertical, sacudida arriba/abajo con su frenado sin doble conteo, vibración, empujón sin frenado, estimación de gravedad; estabilidad 250 ms, hombre muerto, pulsos, botones táctiles, DETENER, vigilancia, lecturas viejas, fallo de red y respuestas tardías.
+
+Para probar contra una API local: `?api=http://127.0.0.1:8000` (solo se acepta localhost).
+
+## Publicación en GitHub Pages
+
+Settings › Pages › *Deploy from a branch* › rama `main`, carpeta `/ (root)`. La URL queda en `https://margt002.github.io/practica-5-2-sensores-iot/`.
+
+## Integración con CONTROL
+
+Los motores (`orientation-engine.js`, `shake-engine.js`) y el controlador (`command-controller.js`) no usan DOM ni red, así que se copian tal cual. En CONTROL solo se escribe un adaptador con la interfaz `{ send(nombre) → Promise<{status, body}> }` sobre su propio cliente REST, de modo que no se duplican contratos, rutas ni reglas.

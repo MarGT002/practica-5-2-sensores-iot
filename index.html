@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Práctica 5.2 · Control del vehículo IoT con los sensores del teléfono: orientación (alpha, beta, gamma) y sacudidas (DeviceMotion).">
+  <meta name="theme-color" content="#0d0b22">
+  <!-- CSP: GitHub Pages no permite cabeceras propias, se declara aquí. 127.0.0.1:8000 solo sirve para pruebas locales (?api=). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://appt1.deguel.site wss://appt1.deguel.site http://127.0.0.1:8000 ws://127.0.0.1:8000; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sensores IoT · Teléfono → Comandos</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./assets/img/favicon.svg" alt="" width="36" height="36">
+      <div>
+        <h1>Sensores IoT</h1>
+        <p>Orientación y movimiento del teléfono → comandos del vehículo</p>
+      </div>
+    </div>
+    <ul class="chips" aria-label="Indicadores">
+      <li class="chip" id="chip-sensors" data-s="off"><i class="bi bi-phone" aria-hidden="true"></i><span class="chip-k">Sensores</span><span class="chip-v">Apagados</span></li>
+      <li class="chip" id="chip-ws" data-s="off"><i class="bi bi-broadcast" aria-hidden="true"></i><span class="chip-k">WSS</span><span class="chip-v">Desconectado</span></li>
+      <li class="chip" id="chip-api" data-s="wait"><i class="bi bi-cloud" aria-hidden="true"></i><span class="chip-k">API AWS</span><span class="chip-v">Verificando</span></li>
+      <li class="chip" id="chip-rds" data-s="wait"><i class="bi bi-database" aria-hidden="true"></i><span class="chip-k">RDS</span><span class="chip-v">Sin verificar</span></li>
+      <li class="chip" id="chip-esp" data-s="off" title="Presencia real del microcontrolador de la unidad"><i class="bi bi-motherboard" aria-hidden="true"></i><span class="chip-k">ESP</span><span class="chip-v">—</span></li>
+    </ul>
+  </header>
+
+  <main id="main" class="layout">
+    <!-- ============ Visualización, controles y lecturas ============ -->
+    <section class="ctrl-col" aria-label="Control con los sensores del teléfono">
+      <div class="viz" id="viz">
+        <div class="mode-badge" id="mode-badge" data-state="DESARMADO" aria-live="polite">SENSORES APAGADOS</div>
+        <div class="viz-grid">
+          <figure class="phone-wrap" aria-label="Orientación del teléfono">
+            <div class="phone" id="phone">
+              <span class="ax ax-y">Y</span><span class="ax ax-x">X</span>
+              <span class="phone-cam" aria-hidden="true"></span>
+              <span class="phone-gesture" id="phone-gesture">—</span>
+            </div>
+            <figcaption>β <span id="fig-beta">—</span> · γ <span id="fig-gamma">—</span></figcaption>
+          </figure>
+          <div class="gauges">
+            <figure class="gauge" aria-label="Brújula relativa (alpha respecto al neutro)">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" class="g-ring"/>
+                <text x="50" y="15" class="g-lbl">0°</text>
+                <g id="compass-needle"><path d="M50 14 L56 50 L50 56 L44 50 Z" class="g-needle"/><path d="M50 86 L56 50 L44 50 Z" class="g-tail"/></g>
+                <circle cx="50" cy="50" r="4" class="g-hub"/>
+              </svg>
+              <figcaption>Brújula rel. <span id="fig-yaw">—</span></figcaption>
+            </figure>
+            <figure class="gauge" aria-label="Nivel (inclinación relativa)">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" class="g-ring"/>
+                <circle cx="50" cy="50" r="14" class="g-dead" id="level-dead"/>
+                <line x1="50" y1="8" x2="50" y2="92" class="g-cross"/><line x1="8" y1="50" x2="92" y2="50" class="g-cross"/>
+                <circle cx="50" cy="50" r="7" class="g-bubble" id="level-bubble"/>
+              </svg>
+              <figcaption>Nivel <span id="fig-level">—</span></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="calib" id="calib" hidden role="dialog" aria-modal="false" aria-labelledby="calib-title">
+          <h2 id="calib-title">Calibración</h2>
+          <p id="calib-text">Sostén el teléfono en vertical, en tu posición cómoda, y no lo muevas.</p>
+          <div class="calib-bar" aria-hidden="true"><span id="calib-progress"></span></div>
+          <button type="button" class="btn-ghost" id="calib-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="Controles">
+        <button type="button" class="btn-tool" id="btn-sensors"><i class="bi bi-phone-vibrate" aria-hidden="true"></i><span>Activar sensores</span></button>
+        <button type="button" class="btn-tool" id="btn-calibrate" disabled><i class="bi bi-bullseye" aria-hidden="true"></i><span>Calibrar</span></button>
+        <div class="mode-switch" role="group" aria-label="Modo de envío">
+          <button type="button" class="btn-mode" id="btn-local" aria-pressed="true"><i class="bi bi-pc-display" aria-hidden="true"></i><span>Modo local</span></button>
+          <button type="button" class="btn-mode btn-arm" id="btn-arm" aria-pressed="false"><i class="bi bi-send" aria-hidden="true"></i><span>Envío real</span></button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-hold" id="btn-hold" aria-pressed="false" aria-describedby="hold-help">
+          <i class="bi bi-hand-index-thumb" aria-hidden="true"></i><span>Mantener para mover</span>
+        </button>
+        <button type="button" class="btn-stop" id="btn-stop" aria-keyshortcuts="Space Escape" aria-describedby="stop-help">
+          <i class="bi bi-stop-circle-fill" aria-hidden="true"></i><span>DETENER</span>
+        </button>
+      </div>
+      <p class="note" id="hold-help">En envío real solo hay movimiento mientras mantienes presionado este botón (o la tecla <kbd>M</kbd>); al soltarlo se envía DETENER.</p>
+      <span id="stop-help" class="visually-hidden">Atajo: barra espaciadora o Escape. Envía DETENER y deshabilita el envío.</span>
+
+      <div class="touchpad" role="group" aria-label="Mecanismos (botones táctiles)">
+        <button type="button" class="btn-touch" data-hold="ABRIR_PALA"><i class="bi bi-arrows-expand" aria-hidden="true"></i><span>Abrir pala</span></button>
+        <button type="button" class="btn-touch" data-hold="CERRAR_PALA"><i class="bi bi-arrows-collapse" aria-hidden="true"></i><span>Cerrar pala</span></button>
+        <button type="button" class="btn-touch" data-tap="ENCENDER"><i class="bi bi-power" aria-hidden="true"></i><span>Encender</span></button>
+        <button type="button" class="btn-touch" data-tap="LUCES"><i class="bi bi-lightbulb" aria-hidden="true"></i><span>Luces</span></button>
+        <button type="button" class="btn-touch" data-tap="BOCINA"><i class="bi bi-megaphone" aria-hidden="true"></i><span>Bocina</span></button>
+      </div>
+
+      <div class="readouts" aria-live="polite">
+        <article class="ro">
+          <h2><i class="bi bi-phone" aria-hidden="true"></i> Gesto detectado</h2>
+          <p class="ro-main" id="ro-gesture">—</p>
+          <p class="ro-sub mono" id="ro-gesture-sub">sin datos</p>
+        </article>
+        <article class="ro">
+          <h2><i class="bi bi-signpost-split" aria-hidden="true"></i> Comando</h2>
+          <p class="ro-main mono" id="ro-cmd">—</p>
+          <p class="ro-sub" id="ro-cmd-sub">Gesto → comando del catálogo</p>
+        </article>
+        <article class="ro">
+          <h2><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Aceptación HTTP</h2>
+          <p class="ro-main mono" id="ro-http">—</p>
+          <p class="ro-sub" id="ro-http-sub">POST /vehiculos/{id}/movimientos</p>
+        </article>
+        <article class="ro">
+          <h2><i class="bi bi-broadcast" aria-hidden="true"></i> Último evento WSS</h2>
+          <p class="ro-main mono" id="ro-ws">—</p>
+          <p class="ro-sub" id="ro-ws-sub">Un evento confirma que la API publicó la orden, no que el vehículo se movió.</p>
+        </article>
+      </div>
+
+      <section class="panel" aria-labelledby="raw-title">
+        <h2 class="panel-title" id="raw-title"><i class="bi bi-activity" aria-hidden="true"></i> Lecturas en vivo <small class="ms-auto mono" id="rate">—</small></h2>
+        <dl class="raw">
+          <div><dt>alpha (Z)</dt><dd class="mono" id="v-alpha">—</dd></div>
+          <div><dt>beta (X)</dt><dd class="mono" id="v-beta">—</dd></div>
+          <div><dt>gamma (Y)</dt><dd class="mono" id="v-gamma">—</dd></div>
+          <div><dt>pitch rel.</dt><dd class="mono" id="v-pitch">—</dd></div>
+          <div><dt>roll rel.</dt><dd class="mono" id="v-roll">—</dd></div>
+          <div><dt>yaw rel.</dt><dd class="mono" id="v-yaw">—</dd></div>
+          <div><dt>acel. X</dt><dd class="mono" id="v-ax">—</dd></div>
+          <div><dt>acel. Y</dt><dd class="mono" id="v-ay">—</dd></div>
+          <div><dt>acel. Z</dt><dd class="mono" id="v-az">—</dd></div>
+          <div class="raw-wide"><dt>vertical (mundo)</dt><dd class="mono" id="v-av">—</dd></div>
+          <div class="raw-wide"><dt>fuente</dt><dd class="mono" id="v-src">—</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <!-- ============ Sesión, leyenda, simulador y consola ============ -->
+    <aside class="side-col">
+      <section class="panel" aria-labelledby="ses-title">
+        <h2 class="panel-title" id="ses-title"><i class="bi bi-person-badge" aria-hidden="true"></i> Sesión y unidad</h2>
+        <form id="login-form" novalidate>
+          <label class="field"><span>Correo o usuario</span>
+            <input type="text" id="login-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" required>
+          </label>
+          <label class="field"><span>Contraseña</span>
+            <input type="password" id="login-pass" autocomplete="current-password" maxlength="200" required>
+          </label>
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+          <button type="submit" class="btn-primary" id="login-submit">Iniciar sesión</button>
+          <p class="note">Usa la misma cuenta de la aplicación CONTROL. El token se guarda solo en esta pestaña.</p>
+        </form>
+        <div id="session-box" hidden>
+          <p class="who"><span id="who-name">—</span> <span class="tag" id="who-role">—</span>
+            <button type="button" class="link-btn" id="btn-logout">Salir</button></p>
+          <label class="field"><span>Unidad a validar</span>
+            <select id="unit-select"></select>
+          </label>
+          <p class="note" id="unit-note">—</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="leg-title">
+        <h2 class="panel-title" id="leg-title"><i class="bi bi-list-check" aria-hidden="true"></i> Gestos → comandos</h2>
+        <div class="table-wrap">
+          <table class="legend" id="legend">
+            <caption class="visually-hidden">Correspondencia de gestos del teléfono y comandos reales del catálogo</caption>
+            <thead><tr><th scope="col">Tipo</th><th scope="col">Gesto</th><th scope="col">Comando</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note">Inclinaciones: zona muerta 10°, entra a 14° y debe sostenerse 0.25 s. Dos ejes a la vez = DETENER. Después de una sacudida vuelve a la posición neutral.</p>
+      </section>
+
+      <details class="panel sim" id="sim">
+        <summary class="panel-title"><i class="bi bi-sliders" aria-hidden="true"></i> Simulador de escritorio <span class="tag">solo local</span></summary>
+        <p class="note">Para probar en una computadora sin sensores. Mientras está activo <strong>no se puede habilitar el envío real</strong>.</p>
+        <label class="switch"><input type="checkbox" id="sim-on"> Usar simulador</label>
+        <label class="field"><span>beta (adelante/atrás) <output id="sim-beta-o" class="mono">45°</output></span><input type="range" id="sim-beta" min="-10" max="80" value="45" step="1"></label>
+        <label class="field"><span>gamma (izquierda/derecha) <output id="sim-gamma-o" class="mono">0°</output></span><input type="range" id="sim-gamma" min="-60" max="60" value="0" step="1"></label>
+        <label class="field"><span>alpha (rotación) <output id="sim-alpha-o" class="mono">0°</output></span><input type="range" id="sim-alpha" min="0" max="359" value="0" step="1"></label>
+        <div class="sim-btns">
+          <button type="button" class="btn-ghost" id="sim-center">Centrar</button>
+          <button type="button" class="btn-ghost" id="sim-up"><i class="bi bi-chevron-double-up" aria-hidden="true"></i> Sacudir arriba</button>
+          <button type="button" class="btn-ghost" id="sim-down"><i class="bi bi-chevron-double-down" aria-hidden="true"></i> Sacudir abajo</button>
+          <button type="button" class="btn-ghost" id="sim-vibe" title="Rebote rápido: debe descartarse">Vibración</button>
+        </div>
+      </details>
+
+      <section class="panel panel-log" aria-labelledby="log-title">
+        <h2 class="panel-title" id="log-title"><i class="bi bi-terminal" aria-hidden="true"></i> Consola
+          <button type="button" class="link-btn ms-auto" id="btn-log-clear">Limpiar</button></h2>
+        <ol class="log" id="log" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>Práctica 5.2 · Sensores del teléfono para IoT · Desarrollado por <strong>Mario García Terrazas</strong> · Instituto Tecnológico de Pachuca</p>
+    <p class="muted">DeviceOrientationEvent / DeviceMotionEvent (W3C) · API FastAPI en AWS EC2 + Amazon RDS · Las lecturas de los sensores no salen del teléfono: solo se envían comandos.</p>
+  </footer>
+
+  <div class="rotate" id="rotate" hidden role="alert">
+    <i class="bi bi-phone" aria-hidden="true"></i>
+    <p><strong>Usa el teléfono en vertical.</strong> En horizontal los ejes cambian: el control se suspendió y se envió DETENER.</p>
+  </div>
+  <div class="toast-zone" id="toast-zone" aria-live="assertive"></div>
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
