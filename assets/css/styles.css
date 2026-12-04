@@ -6,26 +6,6 @@
    ========================================================= */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Distribución: igual que CONTROL (izquierda · centro · derecha) ---------- */
-.app-grid {
-  height: 100%; min-height: 0; display: grid; gap: 8px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(150px, 1fr) auto minmax(120px, .9fr);
-  grid-template-areas: "viz" "center" "side";
-}
-.viz { grid-area: viz; }
-.center-cell { grid-area: center; justify-content: center; }
-.side { grid-area: side; }
-@media (orientation: landscape), (min-width: 1000px) {
-  .app-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 400px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "viz center side";
-    gap: clamp(8px, 1.6vw, 24px);
-  }
-}
-@media (min-width: 1000px) { .app-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px) minmax(0, 1fr); } }
-
 .panel { display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
 
 /* ---------- Panel izquierdo: teléfono, brújula y nivel ---------- */
@@ -179,7 +159,6 @@ dd[data-s="sim"] { color: var(--accent); }
 
 /* ---------- Ajustes de tamaño (siempre sin desplazamiento de página) ---------- */
 @media (max-width: 575.98px) {
-  .app-grid { grid-template-rows: minmax(120px, 1fr) auto minmax(110px, .75fr); gap: 6px; }
   .viz-read { display: none; }
   .send-read dd.sub { display: none; }
   .unit-note { display: none; }
@@ -207,4 +186,74 @@ dd[data-s="sim"] { color: var(--accent); }
   .brand-text { display: none; }
   .hold-row .btn-stop { letter-spacing: .08em; gap: 6px; font-size: 1.05rem; }
   #tab-sim { display: none; }          /* el simulador es para escritorio */
+}
+
+/* =========================================================
+   Disposición en dos columnas (sin desplazamiento de página):
+   principal = visualización + mandos + lecturas · lateral = unidad + pestañas
+   ========================================================= */
+.app-grid {
+  height: 100%; min-height: 0; display: grid; gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(150px, 30%);
+  grid-template-areas: "main" "side";
+}
+.stage-col { grid-area: main; min-height: 0; display: grid; gap: 8px; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
+.side-col { grid-area: side; min-height: 0; display: grid; gap: 8px; grid-template-rows: auto minmax(0, 1fr); }
+@media (orientation: landscape) and (min-width: 700px), (min-width: 1000px) {
+  .app-grid { grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 410px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "main side"; gap: 14px; }
+}
+
+/* Barra de mandos (botones con el estilo de CONTROL) */
+.toolbar-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.tb-group { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.tb-group .btn-tool { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+.toolbar-row .mode-bar { flex: 0 1 320px; min-width: 240px; }
+.toolbar-row .btn-stop { flex: 0 0 auto; width: auto; min-width: 200px; height: auto; min-height: 48px; padding: 0 22px; }
+.action-row { display: grid; gap: 8px; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1.7fr); align-items: stretch; }
+.action-row .btn-stop, .action-row .btn-hold { height: auto; min-height: 52px; }
+.action-row .aux-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.action-row .btn-aux { min-height: 52px; }
+
+/* Lecturas en una fila */
+.readouts { display: grid; gap: 8px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.readouts div { min-width: 0; padding: 6px 10px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.readouts dt { font: 600 .66rem var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readouts dt small { color: var(--dim); font-size: .62rem; }
+.readouts dt .bi { color: var(--accent); }
+.readouts div[data-side="left"] dt .bi { color: #22d3ee; }
+.readouts div[data-side="right"] dt .bi { color: #f0abfc; }
+.readouts dd { margin: 0; font-weight: 700; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.readouts dd.sub { font-weight: 400; font-size: .7rem; color: var(--muted); }
+
+/* Panel de unidad */
+.unit-panel { gap: 6px; }
+.unit-panel .panel-title { margin-bottom: 2px; }
+.unit-panel .unit-note { margin: 0 2px; }
+.unit-panel .unit-strip { justify-content: flex-start; }
+
+/* ---------- Teléfono vertical: una columna, lo esencial a la vista ---------- */
+@media (max-width: 699.98px), (orientation: portrait) and (max-width: 999.98px) {
+  .app-grid { gap: 8px; }
+  .toolbar-row .mode-bar { flex: 1 1 100%; min-width: 0; order: 2; }
+  .toolbar-row .btn-stop { flex: 1 1 100%; order: 3; min-height: 46px; }
+  .tb-group { flex: 1 1 100%; }
+  .action-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .action-row .aux-grid { grid-column: 1 / -1; }
+  .action-row .btn-stop, .action-row .btn-hold, .action-row .btn-aux { min-height: 44px; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .readouts .ro-net { display: none; }
+  .readouts dd.sub { display: none; }
+  .unit-panel .panel-title, .unit-panel .unit-note { display: none; }
+  .unit-panel { padding: 6px 8px; }
+  .side .tabs { margin-bottom: 4px; }
+}
+@media (max-height: 760px) and (min-width: 700px) { .readouts dd.sub { display: none; } }
+@media (max-width: 575.98px) {
+  .action-row .btn-stop { letter-spacing: .08em; gap: 6px; padding: 0 8px; font-size: 1.05rem; }
+  .action-row .btn-hold { font-size: .86rem; }
+}
+@media (max-width: 699.98px), (orientation: portrait) and (max-width: 999.98px) {
+  .unit-panel .unit-strip { display: none; }      /* en el teléfono basta el selector; la consola gana espacio */
+  .app-grid { grid-template-rows: minmax(0, 1fr) minmax(170px, 28%); }
 }
