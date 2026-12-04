@@ -7,6 +7,7 @@ import { ApiClient } from './api-client.js';
 import { RestCommandAdapter } from './command-adapter.js';
 import { WsClient } from './ws-client.js';
 import * as ui from './ui.js';
+import { initTheme } from './theme.js';
 import { integrated, goLogin, pickUnit, savePreferredUnit, onSharedLogout } from './site-session.js';
 
 /**
@@ -70,6 +71,9 @@ if (!sup.secure) ui.log('error', 'Los sensores requieren HTTPS (contexto seguro)
 if (!sup.orientation || !sup.motion) ui.log('warn', 'Este navegador no expone DeviceOrientation/DeviceMotion: usa el simulador de escritorio.');
 if (neutral) ui.log('info', `Calibración guardada: beta ${neutral.beta0.toFixed(1)}°, gamma ${neutral.gamma0.toFixed(1)}°`);
 else ui.log('warn', 'Sin calibrar: activa los sensores y pulsa «Calibrar» (obligatorio para habilitar el envío).');
+initTheme();
+ui.initTabs();
+ui.initUserMenu();
 bindUi();
 checkPortrait();
 checkHealth();
@@ -518,8 +522,7 @@ async function login(e) {
 async function afterLogin() {
   $('login-form').hidden = true;
   $('session-box').hidden = false;
-  ui.setText('who-name', api.user?.nombre || '—');
-  ui.setText('who-role', api.user?.tipo || '—');
+  ui.setUser(api.user);
   try {
     let list;
     guestAllowed = null;

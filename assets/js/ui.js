@@ -52,8 +52,11 @@ export function highlightLegend(gestures) {
 }
 
 export function chip(id, state, value, title) {
+  // Indicadores con el mismo aspecto que CONTROL: status-chip (data-state) y mini-chip (data-s)
   const c = $(id);
-  c.dataset.s = state;
+  const st = state === 'off' ? 'none' : state;
+  c.dataset.state = st;
+  c.dataset.s = st;
   c.querySelector('.chip-v').textContent = value;
   if (title !== undefined) c.title = title;
 }
@@ -88,7 +91,46 @@ export function log(level, msg) {
 export function clearLog() { $('log').replaceChildren(); }
 
 export function toast(msg, kind = 'info', ms = 3500) {
-  const t = el('div', { class: 'toast-msg', dataset: { k: kind }, role: kind === 'error' ? 'alert' : 'status' }, msg);
-  $('toast-zone').append(t);
-  setTimeout(() => t.remove(), ms);
+  const icon = { error: 'bi-exclamation-triangle-fill', ok: 'bi-check-circle-fill', warn: 'bi-exclamation-circle-fill' }[kind] ?? 'bi-info-circle-fill';
+  const t = el('div', { class: `toast-msg toast-msg--${kind}`, role: kind === 'error' ? 'alert' : 'status' },
+    el('i', { class: `bi ${icon}`, 'aria-hidden': 'true' }), el('span', {}, msg));
+  const zone = $('toast-zone');
+  zone.append(t);
+  while (zone.children.length > 3) zone.firstElementChild.remove();
+  setTimeout(() => { t.classList.add('is-leaving'); setTimeout(() => t.remove(), 300); }, ms);
+}
+
+/** Pestañas del panel derecho (Consola, Lecturas, Gestos…). */
+export function initTabs() {
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (tab) => tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus(); }
+    });
+  });
+}
+
+const ROLES = { ADMIN: 'Administrador · empresa', USUARIO: 'Usuario · comprador', INVITADO: 'Invitado · prueba temporal' };
+
+/** Menú de usuario igual que CONTROL: avatar con la inicial, nombre, rol y cerrar sesión. */
+export function initUserMenu() {
+  const btn = $('user-btn');
+  const pop = $('user-pop');
+  btn.addEventListener('click', () => { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); });
+  document.addEventListener('click', (e) => { if (!pop.hidden && !e.target.closest('#session-box')) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.focus(); } });
+}
+
+export function setUser(user) {
+  $('user-avatar').textContent = (user?.nombre || '?').trim().charAt(0).toUpperCase();
+  $('who-name').textContent = user?.nombre || '—';
+  $('who-role').textContent = `${ROLES[user?.tipo] ?? user?.tipo ?? '—'}${user?.email ? ` · ${user.email}` : ''}`;
 }

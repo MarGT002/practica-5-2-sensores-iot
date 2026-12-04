@@ -104,6 +104,8 @@ practica-5-2-sensores-iot/
 - Las lecturas de los sensores no se transmiten: solo se envían comandos. El token vive en `sessionStorage`; no hay claves de AWS/RDS en el código. Los textos remotos se pintan con `textContent`.
 - CSP declarada en `index.html` (GitHub Pages no permite cabeceras propias). El backend ya autoriza el origen `https://margt002.github.io` en CORS; CORS no sustituye la autenticación.
 
+**Aspecto:** la página usa el mismo diseño que CONTROL (encabezado con WSS/API/RDS, panel central con DETENER, modo claro/oscuro y todo en una pantalla sin desplazamiento). `assets/css/ecosistema.css` y `ecosistema-admin.css` son copias de los estilos de CONTROL; `assets/css/styles.css` solo acomoda los paneles de esta práctica.
+
 ## Inicio de sesión
 
 - **En el sitio propio** (`https://appt1.deguel.site/cv/` y `/sensores/`) el inicio de sesión es el de CONTROL y vale para todas las páginas: sin sesión se abre el inicio de sesión de CONTROL y, al entrar, se regresa a esta página. Se respetan los roles: Administrador ve todo el inventario, Usuario solo sus vehículos e Invitado solo la unidad que reservó (con sus comandos permitidos). La unidad elegida es la misma que en CONTROL, y «Salir» cierra la sesión en todo el sitio.
