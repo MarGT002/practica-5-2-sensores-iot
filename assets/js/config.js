@@ -29,6 +29,7 @@ export const CONFIG = Object.freeze({
     LOGIN: '/auth/login',
     LOGOUT: '/auth/logout',
     ME: '/auth/me',
+    RESERVA: '/invitado/reserva',
     UNIDADES_ADMIN: '/admin/unidades',
     MIS_VEHICULOS: '/mis-vehiculos',
     VEHICULO: '/vehiculos/{id}',

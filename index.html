@@ -6,7 +6,7 @@
   <meta name="description" content="Práctica 5.2 · Control del vehículo IoT con los sensores del teléfono: orientación (alpha, beta, gamma) y sacudidas (DeviceMotion).">
   <meta name="theme-color" content="#0d0b22">
   <!-- CSP: GitHub Pages no permite cabeceras propias, se declara aquí. 127.0.0.1:8000 solo sirve para pruebas locales (?api=). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://appt1.deguel.site wss://appt1.deguel.site http://127.0.0.1:8000 ws://127.0.0.1:8000; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://appt1.deguel.site wss://appt1.deguel.site http://127.0.0.1:8000 ws://127.0.0.1:8000; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Sensores IoT · Teléfono → Comandos</title>
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
@@ -34,6 +34,7 @@
     </nav>
     <ul class="chips" aria-label="Indicadores">
       <li class="chip" id="chip-sensors" data-s="off"><i class="bi bi-phone" aria-hidden="true"></i><span class="chip-k">Sensores</span><span class="chip-v">Apagados</span></li>
+      <li class="chip" id="chip-unit" data-s="off" title="Unidad que recibe los comandos (la misma que en CONTROL)"><i class="bi bi-truck-front" aria-hidden="true"></i><span class="chip-k">Unidad</span><span class="chip-v">—</span></li>
       <li class="chip" id="chip-ws" data-s="off"><i class="bi bi-broadcast" aria-hidden="true"></i><span class="chip-k">WSS</span><span class="chip-v">Desconectado</span></li>
       <li class="chip" id="chip-api" data-s="wait"><i class="bi bi-cloud" aria-hidden="true"></i><span class="chip-k">API AWS</span><span class="chip-v">Verificando</span></li>
       <li class="chip" id="chip-rds" data-s="wait"><i class="bi bi-database" aria-hidden="true"></i><span class="chip-k">RDS</span><span class="chip-v">Sin verificar</span></li>

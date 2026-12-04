@@ -1,4 +1,5 @@
 import { CONFIG, route } from './config.js';
+import { integrated, sharedToken, clearShared } from './site-session.js';
 
 /**
  * Cliente REST centralizado (Fetch + async/await).
@@ -24,6 +25,10 @@ export class ApiClient {
 
   constructor(base = CONFIG.API_BASE_URL) {
     this.base = base;
+    if (integrated) {                       // sitio propio: sesión compartida con CONTROL
+      this.#token = sharedToken();
+      return;
+    }
     try {
       const s = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
       if (s?.token) { this.#token = s.token; this.user = s.user; }
@@ -87,7 +92,23 @@ export class ApiClient {
   #clear() {
     this.#token = null;
     this.user = null;
+    if (integrated) clearShared();          // cerrar sesión aquí la cierra en todo el sitio
     try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* */ }
+  }
+
+  /** Perfil de la sesión actual (sesión compartida): {tipo, nombre, email}. */
+  async me() {
+    const { body } = await this.request(route('ME'));
+    if (!body?.tipo) throw new ApiError('Perfil inválido', 200, 'json');
+    this.user = { tipo: String(body.tipo), nombre: String(body.nombre ?? ''), email: String(body.email ?? '') };
+    return this.user;
+  }
+
+  /** Invitado: reserva vigente {id_vehiculo, segundos_restantes, comandos_permitidos}. */
+  async reserva() {
+    const { body } = await this.request(route('RESERVA'));
+    return { id: toId(body?.id_vehiculo), segundos: Number(body?.segundos_restantes) || 0,
+      permitidos: Array.isArray(body?.comandos_permitidos) ? body.comandos_permitidos.map((n) => String(n).toUpperCase()) : null };
   }
 
   // ---------------------------------------------------------------- consultas (GET)
@@ -105,6 +126,7 @@ export class ApiClient {
       nombre: String(u.nombre ?? '').slice(0, 100),
       modelo: String(u.modelo_nombre ?? u.modelo ?? '').slice(0, 100),
       estado: String(u.estado_comercial ?? '').slice(0, 20),
+      activo: u.activo === undefined ? true : Boolean(u.activo),
       dispositivo: Boolean(u.dispositivo_en_linea)
     })).filter((u) => u.id);
   }
