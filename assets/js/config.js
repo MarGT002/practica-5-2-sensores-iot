@@ -92,13 +92,15 @@ export const CONFIG = Object.freeze({
     INCLINAR_ATRAS: 'RETROCEDER',
     INCLINAR_IZQUIERDA: 'GIRAR_IZQUIERDA',     // giro de orugas
     INCLINAR_DERECHA: 'GIRAR_DERECHA',
-    ROTAR_IZQUIERDA: 'GIRAR_CABINA_IZQUIERDA',  // giro de cabina: NO existe en el catálogo actual (ver README)
-    ROTAR_DERECHA: 'GIRAR_CABINA_DERECHA',
+    // Giro de CABINA: en el catálogo se llaman ABRIR_PALA (7) y CERRAR_PALA (8), pero el firmware los conecta
+    // a la rotación de la cabina del juguete (teclas Q y E del control remoto: «Rotación a la izquierda/derecha»).
+    ROTAR_IZQUIERDA: 'ABRIR_PALA',
+    ROTAR_DERECHA: 'CERRAR_PALA',
     SACUDIR_ARRIBA: 'SUBIR_BRAZO',              // la práctica dice "subir pala": en el catálogo es el brazo que la levanta
     SACUDIR_ABAJO: 'BAJAR_BRAZO'
   }),
-  // Botones táctiles para los mecanismos restantes del catálogo (mantener presionado = comando; soltar = DETENER)
-  TOUCH_HOLD: Object.freeze(['ABRIR_PALA', 'CERRAR_PALA']),
+  // Botones táctiles para los mecanismos restantes del catálogo (la cabina ya se gira con alpha)
+  TOUCH_HOLD: Object.freeze([]),
   TOUCH_TOGGLE: Object.freeze(['ENCENDER', 'LUCES', 'BOCINA']),
   STOP_COMMAND: 'DETENER'
 });

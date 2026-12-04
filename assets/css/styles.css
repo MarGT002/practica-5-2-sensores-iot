@@ -245,7 +245,7 @@ body {
 .btn-hold[aria-pressed="true"] { border-style: solid; border-color: var(--ok); background: #15803d; color: #fff; }
 .btn-hold[aria-pressed="true"] .bi { color: #fff; }
 .btn-stop { min-height: 64px; }
-.touchpad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.touchpad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .btn-touch {
   display: grid; justify-items: center; gap: 2px; padding: 10px 4px; min-height: 64px; border-radius: 14px; border: 1px solid var(--line-2);
   background: var(--panel); color: var(--text); cursor: pointer; font: 600 .78rem var(--font-body); touch-action: none; user-select: none; -webkit-user-select: none;
@@ -293,9 +293,6 @@ kbd { padding: 0 5px; border-radius: 5px; border: 1px solid var(--line-2); backg
   .layout { padding: 10px; gap: 12px; }
   .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
   .mode-switch { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
-  .touchpad { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .touchpad .btn-touch { grid-column: span 2; }
-  .touchpad .btn-touch[data-hold] { grid-column: span 3; }
   .readouts { grid-template-columns: 1fr 1fr; }
   .log { height: 200px; }
 }

@@ -64,15 +64,14 @@ practica-5-2-sensores-iot/
 | Inclinar hacia atrás | beta relativo | `RETROCEDER` | 2 |
 | Inclinar a la izquierda | gamma relativo | `GIRAR_IZQUIERDA` (orugas) | 3 |
 | Inclinar a la derecha | gamma relativo | `GIRAR_DERECHA` (orugas) | 4 |
+| Rotar a la izquierda | alpha relativo | `ABRIR_PALA` → rotación de cabina a la izquierda | 7 |
+| Rotar a la derecha | alpha relativo | `CERRAR_PALA` → rotación de cabina a la derecha | 8 |
 | Sacudida hacia arriba | aceleración vertical | `SUBIR_BRAZO` (sube la pala) | 5 |
 | Sacudida hacia abajo | aceleración vertical | `BAJAR_BRAZO` (baja la pala) | 6 |
-| Botón «Abrir pala» (mantener) | táctil | `ABRIR_PALA` | 7 |
-| Botón «Cerrar pala» (mantener) | táctil | `CERRAR_PALA` | 8 |
 | Posición neutral, conflicto, datos inválidos | — | `DETENER` | 9 |
 | Botones «Encender», «Luces», «Bocina» (un toque) | táctil | `ENCENDER`, `LUCES`, `BOCINA` | 10, 11, 12 |
-| Rotar sobre el eje vertical | alpha relativo | **no existe en el catálogo** | — |
 
-**Giro de cabina (bloqueo documentado):** el catálogo real de la unidad no tiene un comando para girar la cabina. Conforme a la regla 1.5 no se inventa un código ni se modifica el backend: el gesto de rotación (alpha) está implementado y probado en el motor, pero queda deshabilitado; la leyenda lo marca como «no existe en el catálogo». Si en el futuro se agregan `GIRAR_CABINA_IZQUIERDA` y `GIRAR_CABINA_DERECHA` al catálogo, se habilita solo, sin cambiar código.
+**Giro de orugas vs. giro de cabina:** el carrito tiene dos giros. `GIRAR_IZQUIERDA`/`GIRAR_DERECHA` (códigos 3 y 4) giran el carrito con las orugas; los códigos 7 y 8 giran solo la cabina. En el catálogo esos dos se llaman `ABRIR_PALA` y `CERRAR_PALA`, pero el firmware del ESP8266 los conecta a las teclas Q y E del control remoto («Rotación a la izquierda/derecha»). No se inventan códigos: la rotación del teléfono (alpha) usa esos dos. No se promete que el ángulo de la cabina coincida con el del teléfono: es un movimiento mientras dura la rotación.
 
 | Parámetro (`config.js`) | Valor |
 | --- | --- |

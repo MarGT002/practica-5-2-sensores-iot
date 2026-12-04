@@ -167,8 +167,13 @@ test('respuesta tardía tras DETENER se ignora (no provoca ERROR)', async () => 
   assert.ok(r.events.some(([t, d]) => t === 'response' && d.late));
 });
 
-test('gesto sin comando en el catálogo (cabina) no envía nada', async () => {
+test('rotación (cabina) usa los códigos 7/8 del catálogo; sin ese comando no envía nada', async () => {
   const r = await armed();
-  await r.hold(O('ROTAR_IZQUIERDA'), 500);
-  assert.deepEqual(r.sent, []);
+  await r.hold(O('ROTAR_IZQUIERDA'), 300);
+  await r.hold(O('ROTAR_DERECHA'), 300);
+  assert.deepEqual(r.sent, ['ABRIR_PALA', 'DETENER', 'CERRAR_PALA']);
+  const s = await armed();
+  s.c.setCatalog(CATALOG.filter((n) => n !== 'ABRIR_PALA'));
+  await s.hold(O('ROTAR_IZQUIERDA'), 500);
+  assert.deepEqual(s.sent, []);
 });
