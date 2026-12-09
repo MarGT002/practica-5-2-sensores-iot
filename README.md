@@ -8,7 +8,7 @@ Aplicación web independiente que lee la **orientación** (`DeviceOrientationEve
 - **También en el sitio propio:** https://appt1.deguel.site/sensores/ (se publica con `deploy/publicar-sitio.sh` del repositorio de CONTROL)
 - **API:** https://appt1.deguel.site (Swagger en `/docs`)
 
-> La práctica no conecta el vehículo físico: si el ESP8266 de la unidad elegida está en línea, la aplicación no permite habilitar el envío real (`ALLOW_HARDWARE: false`).
+> `ALLOW_HARDWARE` está en `true`: con el ESP8266 en línea, el envío real mueve el carrito físico. Con `false` se vuelve al modo de la práctica, que no permite habilitar el envío si el ESP está en línea.
 
 ## Arquitectura
 
