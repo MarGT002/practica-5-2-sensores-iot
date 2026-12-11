@@ -326,3 +326,12 @@ dd[data-s="sim"] { color: var(--accent); }
 @media (max-width: 399.98px) {
   .action-row .btn-aux { flex-direction: column; gap: 1px; min-height: 42px; font-size: .64rem; }
 }
+
+/* ---------- Gemelo digital 3D (práctica 5.4): en la columna lateral, entre la unidad y la consola ---------- */
+.side-col { grid-template-rows: auto minmax(150px, 1fr) minmax(0, 1fr); }
+.twin-side { min-height: 0; }
+@media (max-width: 699.98px), (orientation: portrait) and (max-width: 999.98px) {
+  .app-grid { grid-template-rows: minmax(0, 1fr) minmax(190px, 36%) !important; }
+  .side-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .side-col > .unit-panel { grid-column: 1 / -1; }
+}
